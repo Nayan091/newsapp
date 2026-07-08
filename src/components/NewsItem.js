@@ -1,17 +1,19 @@
-import React, { Component } from "react";
+import React , {useState} from "react";
 import placeholderImg from "./photowhenfail.webp";
 
-export class NewsItem extends Component {
-  state = { imgSrc: this.props.imageUrl || placeholderImg, triedFallback: false };
+const NewsItem = (props) => {
+  let { title, description, newsUrl, author, date , imageUrl, source} = props;
 
-  handleError = () => {
-  if (!this.state.triedFallback) {
-    this.setState({ imgSrc: placeholderImg, triedFallback: true });
-  }
+  const [imgSrc, setImgSrc] = useState(imageUrl || placeholderImg);
+  const [triedFallback, setTriedFallback] = useState(false);
+
+  const handleError = () => {
+  if (!triedFallback) {
+      setImgSrc(placeholderImg);
+      setTriedFallback(true);  
+    }
   };
   
-  render() {
-    let { title, description, newsUrl, author, date } = this.props;
     return (
       <div className="my-3">
         <div className="card" style={{ width: "18rem" }}>
@@ -21,18 +23,17 @@ export class NewsItem extends Component {
             position:"absolute",
             right:"0"
           }}>
-            <span className="badge rounded-pill bg-danger">{this.props.source.name}</span>
+            <span className="badge rounded-pill bg-danger">{source.name}</span>
           </div>
-          <img src={this.state.imgSrc} className="card-img-top" alt="..."  
-          onError={this.handleError}
+          <img src={imgSrc} className="card-img-top" alt="..."  
+          onError={handleError}
           />
           <div className="card-body">
-            <h5 className="card-title">{  title}...</h5>
+            <h5 className="card-title">{title}...</h5>
             <p className="card-text">{description}...</p>
             <p className="card-text">
               <small className="text-body-secondary">
-                by {!author ? "Unknown" : author} on{" "}
-                {new Date(date).toGMTString()}
+                by {!author ? "Unknown" : author} on {new Date(date).toGMTString()}
               </small>
             </p>
             <a
@@ -48,6 +49,5 @@ export class NewsItem extends Component {
       </div>
     );
   }
-}
 
 export default NewsItem;
